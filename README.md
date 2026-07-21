@@ -7,6 +7,7 @@ A read-only, tool-calling Business Intelligence agent. It queries your Monday.co
 ```text
 skylark_bi_agent/
 ├── main.py            # local Python web server and Groq agent
+├── streamlit_app.py   # Streamlit Community Cloud entry point
 ├── monday_client.py   # resilient Monday GraphQL client and pagination
 ├── tools.py           # agent tools, normalization, and data-quality checks
 ├── requirements.txt
@@ -33,6 +34,24 @@ python main.py
 ```
 
 Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. The server listens only on your own computer.
+
+## Deploy with Streamlit Community Cloud
+
+Use `streamlit_app.py` as the Streamlit entry point (do **not** deploy `main.py`, which starts a local HTTP server). In Streamlit Community Cloud, configure the app's Secrets with TOML values such as:
+
+```toml
+GROQ_API_KEY = "gsk_..."
+MONDAY_API_TOKEN = "..."
+MONDAY_WORK_ORDERS_BOARD_NAME = "Work Orders"
+MONDAY_DEALS_BOARD_NAME = "Deals"
+GROQ_MODEL = "openai/gpt-oss-20b"
+```
+
+The secrets file must never be committed. For local Streamlit testing, create `.streamlit/secrets.toml` yourself and run:
+
+```powershell
+streamlit run streamlit_app.py
+```
 
 Example questions:
 
