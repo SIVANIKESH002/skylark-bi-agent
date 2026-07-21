@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skylark Drones | BI Agent</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: #09111f; color: #e8eef9; display: grid; place-items: center; }
+    main { width: min(760px, calc(100% - 32px)); }
+    h1 { margin-bottom: 4px; } p { color: #aab8d0; }
+    form, #answer { background: #111d31; border: 1px solid #294365; border-radius: 12px; padding: 20px; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 108px; resize: vertical; border-radius: 8px; border: 1px solid #385679; background: #09111f; color: inherit; padding: 12px; font: inherit; }
+    button { margin-top: 12px; background: #48a7ff; color: #06101e; border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; } #answer { white-space: pre-wrap; line-height: 1.55; margin-top: 16px; display: none; }
+    .error { color: #ffadad; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Skylark Drones BI Agent</h1>
+    <p>Ask a founder-level question about live Monday.com Work Orders and Deals.</p>
+    <form id="question-form">
+      <textarea id="question" maxlength="2000" placeholder="Example: Give me pipeline health for the Deals board." required></textarea>
+      <button id="submit" type="submit">Analyze live data</button>
+    </form>
+    <section id="answer" aria-live="polite"></section>
+  </main>
+  <script>
+    const form = document.querySelector('#question-form');
+    const question = document.querySelector('#question');
+    const button = document.querySelector('#submit');
+    const answer = document.querySelector('#answer');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); button.disabled = true; button.textContent = 'Analyzing…';
+      answer.style.display = 'block'; answer.className = ''; answer.textContent = 'Loading live Monday.com data…';
+      try {
+        const response = await fetch('/api/ask', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question: question.value}) });
+        const data = await response.json();
+        answer.textContent = data.answer || data.error || 'No response was returned.';
+        if (data.error) answer.className = 'error';
+      } catch (_) { answer.textContent = 'Could not reach the local server.'; answer.className = 'error'; }
+      finally { button.disabled = false; button.textContent = 'Analyze live data'; }
+    });
+  </script>
+</body>
+</html>
